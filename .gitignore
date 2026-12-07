@@ -16,3 +16,9 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# 本服务运行期台账与临时文件
+/data/
+*.tmp
+.DS_Store
+

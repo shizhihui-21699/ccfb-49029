@@ -1,0 +1,44 @@
+#!/usr/bin/env ruby
+# 推光漆器髹涂工序管理服务 · 命令行入口
+#
+#   ruby bin/lacquer serve [port] [--no-seed]   启动 HTTP 服务（默认 8080，首次自动播种演示数据）
+#   ruby bin/lacquer demo                       跑一遍完整业务场景并打印测算报告
+#   ruby bin/lacquer seed [data/workshop.json]  把演示数据写入 JSON 台账
+#   ruby bin/lacquer check                      检查环境与版本
+begin
+  require File.expand_path('../lib/lacquer.rb', __dir__)
+rescue LoadError => e
+  warn "无法加载 lacquer 库：#{e.message}"
+  warn '请在项目根目录执行：ruby bin/lacquer demo'
+  exit 1
+end
+
+cmd = ARGV.shift || 'serve'
+
+case cmd
+when 'serve'
+  port = (ARGV.shift || ENV['PORT'] || '8080').to_i
+  no_seed = ARGV.include?('--no-seed')
+  host = ENV['HOST'] || '127.0.0.1'
+  Lacquer::Server.run(host: host, port: port, seed: !no_seed)
+when 'demo'
+  exit(Lacquer::Demo.run ? 0 : 1)
+when 'seed'
+  path = ARGV.shift || File.expand_path('../data/workshop.json', __dir__)
+  store = Lacquer::Store.new(path: path)
+  Lacquer::Demo.populate(store, Time.now)
+  store.save!
+  puts "演示台账已写入：#{path}（#{store.orders.size} 个订单，#{store.readings.size} 条温湿度记录）"
+when 'check'
+  puts "lacquer-workshop #{Lacquer::VERSION} on Ruby #{RUBY_VERSION}"
+  puts '核心模块加载正常：CureModel / Planner / Workbench / DecisionService / RemediationService / Api'
+else
+  puts <<~USAGE
+    用法: ruby bin/lacquer <命令>
+      serve [端口] [--no-seed]   启动 HTTP 服务与工作台页面（默认端口 8080）
+      demo                        运行完整场景演示与不变量自检
+      seed [台账路径]             写入演示数据到 JSON 台账
+      check                       环境自检
+  USAGE
+  exit 1
+end

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>推光漆器 · 髹涂工序管理工作台</title>
+<style>
+  :root{
+    --bg:#f4ede0; --paper:#fffdf7; --ink:#2a1f18; --muted:#806f5e;
+    --line:#e5d8c4; --lacquer:#8a2b20; --lacquer-dark:#5f1c14;
+    --gold:#a87c22; --gold-soft:#f3e6c8;
+    --green:#2f6b4f; --green-soft:#e2efe7;
+    --amber:#b06a12; --amber-soft:#f8ecd6;
+    --red:#b3372c; --red-soft:#f9e2df;
+    --blue:#335c81; --blue-soft:#e3edf5;
+    --shadow:0 1px 3px rgba(70,45,20,.09),0 6px 22px rgba(70,45,20,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#16120e; --paper:#241c15; --ink:#f1e7d8; --muted:#b6a692;
+      --line:#3d3125; --lacquer:#c9574a; --lacquer-dark:#e08a7d;
+      --gold:#d3ac55; --gold-soft:#3a2f1c;
+      --green:#7cc4a0; --green-soft:#1d3329;
+      --amber:#e0a458; --amber-soft:#3a2c17;
+      --red:#e5786c; --red-soft:#3d1f1b;
+      --blue:#8fb6d8; --blue-soft:#1d2c3a;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 22px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    padding-left:max(16px,env(safe-area-inset-left));
+    padding-right:max(16px,env(safe-area-inset-right));
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  header.top{
+    background:linear-gradient(135deg,#2a1410,#4a1d15 60%,#6b2a1c);
+    color:#f7ecd9; margin:0 calc(-1 * max(16px,env(safe-area-inset-left))) 20px;
+    padding:18px max(16px,env(safe-area-inset-right)) 16px;
+    border-bottom:3px solid var(--gold);
+  }
+  .top-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .brand h1{font-size:20px;margin:0;letter-spacing:2px;font-weight:700}
+  .brand .sub{font-size:12.5px;color:#d9c3a3;margin-top:2px;letter-spacing:1px}
+  .top-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .climate-chip{background:rgba(255,255,255,.1);border:1px solid rgba(211,172,85,.5);border-radius:999px;padding:5px 12px}
+  .clock{color:#e8d6b8;font-variant-numeric:tabular-nums}
+  main{max-width:1180px;margin:0 auto}
+  section{margin-bottom:26px}
+  h2.sec{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:9px;letter-spacing:1px}
+  h2.sec::before{content:"";width:5px;height:17px;background:var(--lacquer);border-radius:2px;display:inline-block}
+  h2.sec .hint{font-size:12px;color:var(--muted);font-weight:400;letter-spacing:0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  .stat .num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .lbl{font-size:12.5px;color:var(--muted)}
+  .stat.warn .num{color:var(--amber)} .stat.danger .num{color:var(--red)}
+  .stat.ok .num{color:var(--green)} .stat.gold .num{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+  .card.urgent{border-left:4px solid var(--green)}
+  .card.closing{border-left:4px solid var(--amber)}
+  .card.missed{border-left:4px solid var(--red);background:linear-gradient(0deg,var(--red-soft),var(--paper) 40%)}
+  .card.decision{border-left:4px solid var(--gold)}
+  .card h3{margin:0 0 6px;font-size:15px;line-height:1.45}
+  .card .meta{font-size:12.5px;color:var(--muted);margin-bottom:8px;word-break:break-all}
+  .card p{margin:4px 0;font-size:13.5px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .b-green{background:var(--green-soft);color:var(--green)}
+  .b-amber{background:var(--amber-soft);color:var(--amber)}
+  .b-red{background:var(--red-soft);color:var(--red)}
+  .b-blue{background:var(--blue-soft);color:var(--blue)}
+  .b-gold{background:var(--gold-soft);color:var(--gold)}
+  .b-gray{background:var(--line);color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .btn{appearance:none;border:1px solid var(--lacquer);background:var(--lacquer);color:#fff7ea;
+       border-radius:9px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:pointer;transition:transform .05s,opacity .15s}
+  .btn:hover{opacity:.92} .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--lacquer)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#241a08}
+  .btn.sm{padding:4px 10px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  input,select{font:inherit;font-size:13.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;
+       background:var(--bg);color:var(--ink);min-width:0}
+  input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--gold) 45%,transparent);border-color:var(--gold)}
+  .inline-form{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}
+  .inline-form label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+  .inline-form input{width:84px}
+  .inline-form select{width:104px}
+  .empty{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px}
+  details.order{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  details.order>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  details.order>summary::-webkit-details-marker{display:none}
+  details.order>summary .chev{color:var(--gold);font-size:13px;transition:transform .2s}
+  details.order[open]>summary .chev{transform:rotate(90deg)}
+  .order-title{font-size:16px;font-weight:700}
+  .order-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .order-body{padding:0 18px 18px;border-top:1px solid var(--line)}
+  .block-title{font-size:13.5px;font-weight:700;margin:16px 0 8px;color:var(--lacquer-dark)}
+  @media (prefers-color-scheme: dark){ .block-title{color:var(--lacquer)} }
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.8px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+  th{background:var(--bg);color:var(--muted);font-weight:600;position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  td.wrap{white-space:normal;min-width:160px}
+  .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;min-width:90px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--lacquer));border-radius:99px}
+  .reasons{margin:4px 0 0;padding-left:16px;color:var(--muted);font-size:12.3px}
+  .reasons li{margin:2px 0}
+  .op-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+  .op-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .op-title{font-weight:600;font-size:14px}
+  .kv{font-size:12.5px;color:var(--muted)}
+  .history-item{font-size:13px;border-left:3px solid var(--gold);padding:4px 0 4px 10px;margin:8px 0;color:var(--ink)}
+  .rem-item{font-size:13px;background:var(--red-soft);border-radius:10px;padding:9px 12px;margin:8px 0}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#2a1410;color:#f7ecd9;
+       padding:10px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;
+       transition:opacity .2s,transform .2s;max-width:92vw;z-index:50}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:#7a1f16}
+  .loading{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+  footer{max-width:1180px;margin:30px auto 10px;color:var(--muted);font-size:12px;text-align:center;line-height:1.8}
+  code{background:var(--line);padding:1px 6px;border-radius:5px;font-size:12px}
+  @media (max-width:560px){
+    .brand h1{font-size:17px;letter-spacing:1px}
+    .card{padding:12px}
+    details.order>summary{padding:12px 14px}
+    .order-body{padding:0 12px 14px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>推光漆器 · 髹涂工序管理</h1>
+      <div class="sub">大漆干固按温湿度累积 · 窗口管控 · 慢层定节奏 · 师傅裁定变更</div>
+    </div>
+    <div class="top-meta">
+      <span class="climate-chip" id="climateChip">荫房气候读取中…</span>
+      <span class="clock" id="clock"></span>
+      <button class="btn gold sm" data-act="refresh">刷新</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="app"><div class="loading">正在加载作坊台账与排程…</div></div>
+</main>
+
+<footer>
+  数据来自 Ruby 服务 <code>/api/*</code> · 干固模型参数见 <code>/api/cure-model</code><br>
+  排程只提供测算与预警，描金/螺钿窗口与追加工序是否多等一轮，由师傅现场指触裁定。
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  const app = document.getElementById('app');
+  const toastEl = document.getElementById('toast');
+  const openOrders = new Set();
+  let latestClimate = null;
+
+  const STAGE_NOW = {
+    before_tack:['未到不粘手','b-gray'],
+    open:['窗口开放','b-green'],
+    closed:['已全干','b-red']
+  };
+  const OP_NOW = {
+    waiting_window:'等待表干窗口', window_open:'描金/螺钿窗口中', window_closed:'窗口已错过',
+    waiting_cure:'等待干固', ready:'可开工', scheduled:'已排程', in_progress:'进行中', done:'已完成'
+  };
+  const DEFECT_LABEL = { wrinkle:'起皱', scratch:'蹭花', inlay_loss:'嵌件脱落', other:'其他' };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtTime(iso){
+    if(!iso) return '—';
+    const d = new Date(iso);
+    if(isNaN(d)) return '—';
+    const p = n => String(n).padStart(2,'0');
+    return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function fmtDate(iso){
+    if(!iso) return '—';
+    const d = new Date(iso); if(isNaN(d)) return '—';
+    const p = n => String(n).padStart(2,'0');
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+  function toast(msg, isErr){
+    toastEl.textContent = msg;
+    toastEl.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>{ toastEl.className = ''; }, 3600);
+  }
+  async function api(method, url, body){
+    const opt = { method, headers:{'Content-Type':'application/json'} };
+    if(body !== undefined) opt.body = JSON.stringify(body);
+    const res = await fetch(url, opt);
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = {}; }
+    if(!res.ok){ throw new Error(data.message || ('请求失败 '+res.status)); }
+    return data;
+  }
+
+  function badge(text, cls){ return '<span class="badge '+cls+'">'+esc(text)+'</span>'; }
+
+  function renderStats(wb){
+    const s = wb.summary || {};
+    return '<div class="stats">'
+      + stat(s.open_window_count||0,'开放窗口','ok')
+      + stat(s.closing_soon_count||0,'临近关闭','warn')
+      + stat(s.missed_window_count||0,'错过窗口','danger')
+      + stat(s.ready_action_count||0,'可开工工序','')
+      + stat(s.pending_decision_count||0,'待师傅裁定','gold')
+      + stat(s.active_remediation_count||0,'进行中返工','warn')
+      + '</div>';
+  }
+  function stat(num, lbl, cls){
+    return '<div class="stat '+cls+'"><div class="num">'+esc(num)+'</div><div class="lbl">'+lbl+'</div></div>';
+  }
+
+  function renderWorkbench(wb){
+    const closingIds = new Set((wb.closing_soon||[]).map(i=>i.operation_id));
+    let html = '<section><h2 class="sec">当班工作台 <span class="hint">按当前时刻 '+esc(fmtTime(wb.generated_at))+' 计算</span></h2>' + renderStats(wb);
+
+    // 窗口
+    html += '<div class="grid">';
+    if((wb.open_windows||[]).length === 0) html += '<div class="empty">当前没有处于「不粘手～完全硬」窗口的描金/螺钿工序</div>';
+    (wb.open_windows||[]).forEach(it=>{
+      const closing = closingIds.has(it.operation_id);
+      html += '<div class="card '+(closing?'closing':'urgent')+'">'
+        + '<h3>'+badge(closing?'窗口临近关闭':'窗口开放', closing?'b-amber':'b-green')+' '+esc(it.kind_label)+' · '+esc(it.title)+'</h3>'
+        + '<div class="meta">'+esc(it.order_no)+' · '+esc(it.customer)+' · '+esc(it.artifact_name)+'<br>目标漆层：'+esc(it.target_layer_name||'—')+'</div>'
+        + '<p>窗口关：<b>'+esc(it.window_end_cn||fmtTime(it.window_end))+'</b>　剩余 <b style="color:var(--'+(closing?'amber':'green')+')">'+esc(it.remaining_cn||'—')+'</b></p>'
+        + '<div class="row">'+(it.reasons||[]).map(r=>'<span class="badge b-blue">'+esc(r)+'</span>').join('')+'</div>'
+        + '<div class="btn-row"><button class="btn sm" data-act="op-start" data-op="'+esc(it.operation_id)+'">标记开工</button>'
+        + '<button class="btn ghost sm" data-act="op-complete" data-op="'+esc(it.operation_id)+'">标记完成</button></div>'
+        + '</div>';
+    });
+    html += '</div>';
+
+    // 错过窗口
+    if((wb.missed_windows||[]).length){
+      html += '<h2 class="sec" style="margin-top:22px">窗口已错过 · 需磨漆补髹</h2><div class="grid">';
+      wb.missed_windows.forEach(it=>{
+        html += '<div class="card missed"><h3>'+badge('窗口关闭','b-red')+' '+esc(it.kind_label)+' · '+esc(it.title)+'</h3>'
+          + '<div class="meta">'+esc(it.order_no)+' · '+esc(it.customer)+' · '+esc(it.artifact_name)+'<br>目标层：'+esc(it.target_layer_name||'—')+'；已于 '+esc(it.window_end_cn||fmtTime(it.window_end))+' 全干，逾期 '+esc(it.overdue_cn||'—')+'</div>'
+          + '<p>按工艺只能先磨掉这道漆面、重新补髹并等新窗口，通常耽误数天。</p>'
+          + '<div class="btn-row"><button class="btn sm" data-act="remediate" data-order="'+esc(it.order_id)+'" data-op="'+esc(it.operation_id)+'">生成返工方案（磨除→补髹→重做）</button></div>'
+          + '</div>';
+      });
+      html += '</div>';
+    }
+
+    // 可开工
+    if((wb.ready_actions||[]).length){
+      html += '<h2 class="sec" style="margin-top:22px">现在可安排的工序</h2><div class="grid">';
+      wb.ready_actions.forEach(it=>{
+        html += '<div class="card"><h3>'+badge(it.kind_label||'工序','b-blue')+' '+esc(it.title||it.message)+'</h3>'
+          + '<div class="meta">'+esc(it.order_no)+' · '+esc(it.customer)+' · '+esc(it.artifact_name)+'</div>'
+          + '<p>'+esc(it.message)+'</p>';
+        if(it.operation_id) html += '<div class="btn-row"><button class="btn ghost sm" data-act="op-start" data-op="'+esc(it.operation_id)+'">标记开工</button></div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // 待裁定
+    if((wb.pending_decisions||[]).length){
+      html += '<h2 class="sec" style="margin-top:22px">客户变更 · 待师傅裁定</h2><div class="grid">';
+      wb.pending_decisions.forEach(d=>{
+        html += '<div class="card decision"><h3>'+badge('待裁定','b-gold')+' '+esc(d.order_no)+' 追加螺钿图案</h3>'
+          + '<div class="meta">'+esc(d.customer)+' · '+esc(d.order_title)+'<br>'+esc(d.question)+'</div>';
+        (d.options||[]).forEach(o=>{
+          const imp = o.impact || {};
+          let detail = '';
+          if(o.key === 'proceed'){
+            detail = '估算工时 '+esc(imp.work_hours)+'h；窗口可用 '+esc(imp.capacity_hours)+'h；'
+              + (imp.fits_window ? '容量内' : '<b style="color:var(--red)">容量不足，有错过窗口风险</b>');
+          }else{
+            detail = '新增干固周期约 '+esc(imp.delay_cn||(imp.delay_hours+'h'))+'；新窗口约 '+esc(imp.new_window_hours)+'h；'
+              + '当前气候 '+esc(imp.climate_temp_c)+'℃/'+esc(imp.climate_rh)+'%';
+          }
+          html += '<div style="border-top:1px dashed var(--line);padding:8px 0">'
+            + '<div style="font-weight:600;font-size:13.5px">方案：'+esc(o.label)+'</div>'
+            + '<div class="kv" style="margin:3px 0">'+detail+'</div>'
+            + '<div class="kv">'+esc(o.description||'')+'</div></div>';
+        });
+        html += '<div class="inline-form" style="margin-top:12px">'
+          + '<label>裁定师傅<input id="decider-'+esc(d.decision_id)+'" value="王师傅" style="width:110px"></label></div>'
+          + '<div class="btn-row">'
+          + (d.options||[]).map(o=>'<button class="btn '+(o.key==='add_cycle'?'gold':'ghost')+' sm" data-act="decide" data-decision="'+esc(d.decision_id)+'" data-choice="'+esc(o.key)+'">裁定：'+esc(o.key==='add_cycle'?'多等一轮（稳妥）':'按原窗口赶做')+'</button>').join('')
+          + '</div></div>';
+      });
+      html += '</div>';
+    }
+
+    // 返工中 / 缺陷
+    if((wb.active_remediations||[]).length || (wb.open_defects||[]).length){
+      html += '<h2 class="sec" style="margin-top:22px">返工与质量</h2><div class="grid">';
+      (wb.active_remediations||[]).forEach(r=>{
+        html += '<div class="card"><h3>'+badge('返工中','b-red')+' '+esc(r.order_no)+'</h3>'
+          + '<div class="rem-item">'+esc(r.summary||'')+'</div></div>';
+      });
+      (wb.open_defects||[]).forEach(d=>{
+        html += '<div class="card"><h3>'+badge(DEFECT_LABEL[d.kind]||d.kind,'b-amber')+' 质量记录</h3>'
+          + '<div class="meta">'+esc(d.order_no)+' · '+esc(d.reported_at?fmtTime(d.reported_at):'')+'</div>'
+          + '<p>'+esc(d.description||'')+'</p><p class="kv">原因分析：'+esc(d.cause||'—')+'</p></div>';
+      });
+      html += '</div>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function layerRow(l, idx){
+    const b = l.boundaries || {};
+    const sn = STAGE_NOW[l.stage_now] || ['—','b-gray'];
+    const progress = Math.round((b.hard_progress||0)*100);
+    return '<tr>'
+      + '<td>'+esc(l.position)+'</td>'
+      + '<td class="wrap"><b>'+esc(l.name)+'</b><br><span class="kv">'+esc(l.lacquer||'')+'</span></td>'
+      + '<td>'+esc(l.thickness_um)+'μm</td>'
+      + '<td>'+esc(l.temp_c==null?'—':l.temp_c+'℃ / '+l.rh+'%')+'</td>'
+      + '<td>'+fmtTime(l.schedule_start||l.applied_at)+'</td>'
+      + '<td>'+fmtTime(b.tack_free_at)+' <span class="badge '+(b.tack_source==='master_check'?'b-gold':'b-gray')+'">'+(b.tack_source==='master_check'?'实测':'模型')+'</span></td>'
+      + '<td>'+fmtTime(b.hard_at)+' <span class="badge '+(b.hard_source==='master_check'?'b-gold':'b-gray')+'">'+(b.hard_source==='master_check'?'实测':'模型')+'</span></td>'
+      + '<td>'+(b.window_hours?esc(Number(b.window_hours).toFixed(1))+'h':'—')+'</td>'
+      + '<td><div class="bar" title="全干累积进度 '+progress+'%"><i style="width:'+progress+'%"></i></div><span class="kv">'+progress+'%</span></td>'
+      + '<td>'+badge(sn[0],sn[1])+'</td>'
+      + '</tr>';
+  }
+
+  function opCard(o, orderId){
+    const nowStatus = o.status === 'done' ? 'done' : (o.status_now || o.status);
+    const st = OP_NOW[nowStatus] || nowStatus;
+    let actions = '';
+    if(o.status !== 'done'){
+      if(o.status === 'in_progress'){
+        actions = '<button class="btn sm" data-act="op-complete" data-op="'+esc(o.id)+'">标记完成</button>';
+      }else{
+        actions = '<button class="btn ghost sm" data-act="op-start" data-op="'+esc(o.id)+'">标记开工</button>'
+          + (o.kind==='pearl'||o.kind==='gold' ? '<button class="btn sm" data-act="remediate" data-order="'+esc(orderId)+'" data-op="'+esc(o.id)+'">错过？生成返工</button>' : '');
+      }
+    }
+    const win = (o.window_start || o.window_end)
+      ? '<div class="kv">窗口：'+fmtTime(o.window_start)+' ~ '+fmtTime(o.window_end)+(o.window_hours?'（'+Number(o.window_hours).toFixed(1)+'h）':'')+'</div>' : '';
+    const sched = '<div class="kv">计划：'+fmtTime(o.scheduled_start||o.actual_start)+' ~ '+fmtTime(o.scheduled_end||o.actual_end)+'（工时 '+esc(o.duration_hours)+'h）</div>';
+    return '<div class="op-card"><div class="op-head"><div class="op-title">'+esc(o.kind_label||o.kind)+' · '+esc(o.title)+'</div>'
+      + '<div>'+badge(st, o.window_missed?'b-red':(o.closing_soon?'b-amber':(o.status==='done'?'b-green':'b-blue')))+(o.feasible===false && !o.window_missed ? ' '+badge('窗口时长偏紧','b-amber'):'')+'</div></div>'
+      + sched + win
+      + ((o.reasons||[]).length ? '<ul class="reasons">'+o.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>' : '')
+      + (o.status==='done' ? '<div class="kv">实际完成：'+fmtTime(o.actual_end)+'</div>' : '')
+      + '<div class="btn-row">'+actions+'</div></div>';
+  }
+
+  function renderOrder(detail){
+    const o = detail.order, plans = detail.plans || [];
+    const plan = plans[0] || { layers:[], operations:[], warnings:[], bottleneck_summary:'' };
+    const open = openOrders.has(o.id) ? ' open' : '';
+    let html = '<details class="order"'+open+' data-order="'+esc(o.id)+'">'
+      + '<summary><div><div class="order-title">'+esc(o.order_no)+' · '+esc(o.title)+'</div>'
+      + '<div class="order-sub">'+esc(o.customer)+' ｜ 交期 '+fmtDate(o.due_at)+' ｜ 状态 '+esc(o.status)+' ｜ '
+      + esc((o.artifacts||[]).map(a=>a.name).join('、'))+'</div></div>'
+      + '<div class="row">'+(plan.bottleneck_summary ? '<span class="badge b-gold">'+esc(plan.bottleneck_summary)+'</span>' : '')+'<span class="chev">展开/收起 ▸</span></div></summary>'
+      + '<div class="order-body">';
+
+    // 排程告警
+    (plan.warnings||[]).forEach(w=>{
+      html += '<div class="card '+(w.code==='deadline_risk'?'closing':'missed')+'" style="margin:12px 0;box-shadow:none">'
+        + '<b>⚠ '+esc(w.code)+'</b><div>'+esc(w.message)+'</div></div>';
+    });
+
+    // 漆层表
+    html += '<div class="block-title">漆层干固进度（每层按厚度与温湿度独立累积）</div>'
+      + '<div class="table-wrap"><table><thead><tr>'
+      + '<th>道</th><th>漆层</th><th>厚度</th><th>上漆气候</th><th>上漆时刻</th><th>不粘手</th><th>完全硬</th><th>窗口长</th><th>全干进度</th><th>当前阶段</th>'
+      + '</tr></thead><tbody>'
+      + (plan.layers||[]).map(layerRow).join('')
+      + '</tbody></table></div>';
+
+    // 工序时间线
+    html += '<div class="block-title">工序排程与窗口</div>';
+    (plan.operations||[]).forEach(op=>{ html += opCard(op, o.id); });
+
+    // 记录温湿度
+    html += '<div class="block-title">记录荫房温湿度（干固模型按此累积）</div>'
+      + '<form class="inline-form" data-form="reading" data-order="'+esc(o.id)+'">'
+      + '<label>温度℃<input name="temp_c" type="number" step="0.1" required placeholder="25"></label>'
+      + '<label>湿度%<input name="rh" type="number" step="1" min="0" max="100" required placeholder="80"></label>'
+      + '<button class="btn sm" type="submit">上报记录</button></form>';
+
+    // 追加螺钿变更
+    html += '<div class="block-title">客户追加 / 加复杂螺钿图案（生成师傅裁定单）</div>'
+      + '<form class="inline-form" data-form="change" data-order="'+esc(o.id)+'">'
+      + '<label>片数<input name="pieces" type="number" min="1" value="18"></label>'
+      + '<label>面积cm²<input name="area_cm2" type="number" step="1" value="120"></label>'
+      + '<label>复杂度<select name="detail"><option value="simple">简单</option><option value="complex" selected>复杂</option><option value="intricate">极繁</option></select></label>'
+      + '<label style="flex:1;min-width:160px">图案说明<input name="pattern_desc" type="text" placeholder="如：追加九龙戏珠+回纹"></label>'
+      + '<button class="btn gold sm" type="submit">发起变更裁定</button></form>';
+
+    // 登记缺陷
+    html += '<div class="block-title">质量缺陷登记</div>'
+      + '<form class="inline-form" data-form="defect" data-order="'+esc(o.id)+'">'
+      + '<label>类型<select name="kind"><option value="wrinkle">起皱</option><option value="scratch">蹭花</option><option value="inlay_loss">嵌件脱落</option><option value="other">其他</option></select></label>'
+      + '<label style="flex:1;min-width:180px">描述/原因<input name="description" type="text" required placeholder="如：边角起皱，疑上一层未全干"></label>'
+      + '<button class="btn ghost sm" type="submit">登记</button></form>';
+
+    // 裁定历史
+    if((o.decisions||[]).length){
+      html += '<div class="block-title">裁定记录</div>';
+      o.decisions.slice().reverse().forEach(d=>{
+        html += '<div class="history-item"><b>'+esc(d.decider||'师傅')+'</b> 于 '+fmtTime(d.decided_at||d.created_at)
+          + ' 裁定 <span class="badge '+(d.choice==='add_cycle'?'b-gold':'b-blue')+'">'+(d.choice==='add_cycle'?'多等一轮干固':'按原窗口赶做')+'</span>'
+          + (d.note ? '　备注：'+esc(d.note) : '')+'</div>';
+      });
+    }
+    // 返工记录
+    if((o.remediations||[]).length){
+      html += '<div class="block-title">返工单</div>';
+      o.remediations.forEach(r=>{
+        html += '<div class="rem-item"><b>'+esc(r.id)+' · '+esc(r.status==='active'?'进行中':'已完成')+'</b>（预计/测算新增 '+esc(r.delay_cn||'—')+'）<br>'+esc(r.summary||'')+'</div>';
+      });
+    }
+    html += '</div></details>';
+    return html;
+  }
+
+  async function loadAll(){
+    try{
+      const [wb, ordersRes, readingsRes] = await Promise.all([
+        api('GET','/api/workbench'),
+        api('GET','/api/orders'),
+        api('GET','/api/readings').catch(()=>({readings:[],latest:null}))
+      ]);
+      latestClimate = readingsRes.latest || null;
+      document.getElementById('climateChip').textContent = latestClimate
+        ? '荫房最近：'+latestClimate.temp_c+'℃ / '+latestClimate.rh+'%（'+fmtTime(latestClimate.at)+'）'
+        : '暂无温湿度记录';
+      const details = await Promise.all((ordersRes.orders||[]).map(o => api('GET','/api/orders/'+encodeURIComponent(o.id))));
+      app.innerHTML = renderWorkbench(wb) + '<section><h2 class="sec">订单与器物排程 <span class="hint">点击卡片展开</span></h2>'
+        + details.map(renderOrder).join('') + '</section>';
+      bindDetailsTracking();
+      tickClock();
+    }catch(e){
+      app.innerHTML = '<div class="empty">加载失败：'+esc(e.message)+'<br>请确认服务已启动（ruby bin/lacquer serve）。</div>';
+    }
+  }
+
+  function bindDetailsTracking(){
+    app.querySelectorAll('details.order').forEach(d=>{
+      d.addEventListener('toggle', ()=>{
+        if(d.open) openOrders.add(d.dataset.order); else openOrders.delete(d.dataset.order);
+      });
+    });
+  }
+  function tickClock(){
+    const el = document.getElementById('clock');
+    const d = new Date(); const p=n=>String(n).padStart(2,'0');
+    el.textContent = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  setInterval(tickClock, 1000);
+
+  // 事件委托：按钮
+  document.addEventListener('click', async (e)=>{
+    const btn = e.target.closest('button[data-act]');
+    if(!btn) return;
+    const act = btn.dataset.act;
+    try{
+      if(act === 'refresh'){ await loadAll(); toast('已刷新'); }
+      else if(act === 'op-start'){
+        await api('POST','/api/operations/'+encodeURIComponent(btn.dataset.op)+'/start', {});
+        toast('工序已标记开工'); await loadAll();
+      }else if(act === 'op-complete'){
+        await api('POST','/api/operations/'+encodeURIComponent(btn.dataset.op)+'/complete', {});
+        toast('工序已标记完成'); await loadAll();
+      }else if(act === 'remediate'){
+        const r = await api('POST','/api/orders/'+encodeURIComponent(btn.dataset.order)+'/remediations',
+          { operation_id: btn.dataset.op });
+        toast('返工方案已生成：'+(r.remediation && r.remediation.delay_cn ? '约需 '+r.remediation.delay_cn : ''));
+        await loadAll();
+      }else if(act === 'decide'){
+        const input = document.getElementById('decider-'+btn.dataset.decision);
+        const decider = input ? input.value.trim() : '师傅';
+        await api('POST','/api/decisions/'+encodeURIComponent(btn.dataset.decision),
+          { choice: btn.dataset.choice, decider: decider || '师傅', note: '工作台裁定' });
+        toast('裁定已记录并调整排程'); await loadAll();
+      }
+    }catch(err){ toast(err.message, true); }
+  });
+
+  // 事件委托：表单
+  document.addEventListener('submit', async (e)=>{
+    const form = e.target.closest('form[data-form]');
+    if(!form) return;
+    e.preventDefault();
+    const orderId = form.dataset.order;
+    const fd = new FormData(form);
+    try{
+      if(form.dataset.form === 'reading'){
+        await api('POST','/api/orders/'+encodeURIComponent(orderId)+'/readings',
+          { temp_c: parseFloat(fd.get('temp_c')), rh: parseFloat(fd.get('rh')) });
+        toast('温湿度已记录，干固累积已更新');
+      }else if(form.dataset.form === 'change'){
+        await api('POST','/api/orders/'+encodeURIComponent(orderId)+'/changes', {
+          pieces: parseInt(fd.get('pieces'),10) || 1,
+          area_cm2: parseFloat(fd.get('area_cm2')) || 0,
+          detail: fd.get('detail'),
+          pattern_desc: fd.get('pattern_desc') || '追加螺钿图案'
+        });
+        toast('变更单与师傅裁定选项已生成');
+      }else if(form.dataset.form === 'defect'){
+        await api('POST','/api/orders/'+encodeURIComponent(orderId)+'/defects', {
+          kind: fd.get('kind'), description: fd.get('description')
+        });
+        toast('缺陷已登记');
+      }
+      await loadAll();
+    }catch(err){ toast(err.message, true); }
+  });
+
+  loadAll();
+  setInterval(()=>{ if(!document.querySelector('form:focus-within')) loadAll(); }, 60000);
+})();
+</script>
+</body>
+</html>

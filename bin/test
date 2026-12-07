@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# 运行全部测试：bin/test
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec ruby -Ilib -Itest test/run_all.rb "$@"
